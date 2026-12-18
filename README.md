@@ -81,7 +81,3 @@ bash tests/compose-smoke.sh
 ```
 
 The first uses isolated temporary files, synthetic rule inputs and live Linux counters. The second launches an isolated local stack with curl and Python 3, verifies a live guard event and checks recovery. The third is an optional Node 18+ logic check with a DOM stand-in, not a browser screenshot. The fourth is the real Docker check. See docs/VALIDATION.md. The quiz in docs/Fanar_Quiz.html opens offline.
-
-## Before assessment
-
-Read DESIGN.md and AI_LOG.md. Record your own decisions, three real bug stories and each member’s experiments under evidence/. Follow docs/TEAM.md for branch workflow. Share your repository with the TA from stage one and bring commit and review history. The source archive contains no fabricated repository, experiments or screenshots. Week 14 is the last week for submission and attendance.
