@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fanar · Hour report</title>
+<link rel="stylesheet" href="style.css"><script defer src="moods.js"></script><script defer src="app.js"></script>
+</head>
+<body class="report">
+<header><div class="bar"><div class="logo"><span class="glyph">^_^</span>Fanar <small>SysPet</small></div>
+<nav><a href="/">Monitor</a><a href="report.html" aria-current="page">Hour report</a></nav></div></header>
+<main>
+<div class="status"><span id="identity">Reading host…</span><span id="live">Connecting</span></div>
+<div class="row heading"><div><h1>Last hour</h1><p id="range"></p></div><button id="print">Print / PDF</button></div>
+<section><div class="row"><h2>Resource history</h2><div class="legend"><span>CPU</span><span>RAM</span></div></div>
+<canvas id="chart" aria-label="One hour CPU and RAM graph"></canvas><div class="row sub"><span>60 min ago</span><span>Now</span></div></section>
+<div class="below"><section><h2>Sample statistics</h2><table><thead><tr><th>Reading</th><th>Min</th><th>Mean</th><th>Max</th></tr></thead><tbody id="stats"></tbody></table></section>
+<section><h2>Mood counts</h2><div id="counts"></div></section></div>
+<section><div class="row"><h2>Alerts in the last hour</h2><span class="sub" id="total"></span></div><div id="alerts"></div></section>
+<footer>Fanar &nbsp; / &nbsp; Means exclude unavailable readings. <span id="scope"></span></footer>
+</main></body></html>

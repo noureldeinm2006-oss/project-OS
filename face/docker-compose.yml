@@ -1,0 +1,37 @@
+x-base: &base
+  build: .
+  user: "${PET_UID:-1000}:${PET_GID:-1000}"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  init: true
+  restart: unless-stopped
+
+services:
+  collector:
+    <<: *base
+    command: ["bash", "collector/run.sh"]
+    network_mode: "${PET_NETWORK:-host}"
+    environment:
+      PET_USER: "${PET_USER:-unconfigured}"
+      PET_HOST: "${PET_HOST:-run-setup}"
+      PET_SCOPE: "${PET_NETWORK:-host}"
+    volumes:
+      - ./config.env:/app/config.env:ro
+      - ./watch:/app/watch:ro
+      - ./data/collector:/app/data/collector
+      - ./data/brain:/app/data/brain:ro
+  brain:
+    <<: *base
+    command: ["bash", "brain/run.sh"]
+    network_mode: none
+    volumes:
+      - ./config.env:/app/config.env:ro
+      - ./data/collector:/app/data/collector:ro
+      - ./data/brain:/app/data/brain
+  web:
+    <<: *base
+    command: ["python3","-B","web/server.py","--container"]
+    ports: ["127.0.0.1:${PET_PORT:-8080}:8080"]
+    volumes:
+      - ./data:/app/data:ro
