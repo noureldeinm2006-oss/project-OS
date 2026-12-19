@@ -1,0 +1,295 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fanar | Linux test replay</title><style>:root{--ink:#142f33;--muted:#536966;--paper:#f5f5ef;--line:#dce2da;--teal:#08786c;--gold:#ffbf4b;--orange:#c95a28}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.45 "Segoe UI",Arial,sans-serif}
+header{border-bottom:1px solid var(--line);background:#fffefa}
+main,.bar{width:min(1120px,92%);margin:auto}
+.bar,.row,.status,footer,.logo,nav,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar{height:76px}
+.logo{font-size:25px;letter-spacing:-1px;font-weight:800;gap:9px}
+.glyph{display:inline-grid;place-items:center;background:var(--gold);border:2px solid var(--ink);border-radius:12px;width:40px;height:34px;font:bold 15px monospace}
+.logo small{font-size:12px;letter-spacing:.7px;border-left:1px solid #cdd5d0;padding-left:10px;color:var(--muted)}
+nav{gap:6px}
+a,button{font-family:inherit;font-size:14px;font-weight:600;text-decoration:none;border:0;padding:10px 15px;border-radius:9px;cursor:pointer;color:var(--ink)}
+a[aria-current],button{background:var(--ink);color:white}
+a:hover,button:hover{background:var(--teal);color:white}
+.status,.sub,footer,.kicker,.chip,.alert time,#counts b{font:12px/1.45 "DejaVu Sans Mono",monospace;color:var(--muted)}
+.status{padding:21px 2px;flex-wrap:wrap}
+#identity{overflow-wrap:anywhere}
+#live{color:var(--teal);font-weight:bold}
+#live:before,.legend span:before{display:inline-block;content:"";width:8px;height:8px;background:currentColor;border-radius:50%;margin-right:7px}
+#live.stale{color:#ac420d}
+.layout,.below,.stack{display:grid;gap:18px}
+.layout{grid-template-columns:0.94fr 1.45fr}
+.below{grid-template-columns:1.15fr 1fr;margin:18px 0}
+section{min-width:0;background:#fffefa;border-radius:20px;border:1px solid var(--line);padding:24px}
+.stack{grid-template-rows:1fr auto;min-width:0}
+h1,h2,p{margin:0}
+h1{font-size:42px;line-height:1.15;letter-spacing:-1.8px}
+h2{font-size:19px;letter-spacing:-.55px}
+p{color:var(--muted);margin-top:9px}
+.pet{--accent:var(--gold);background-color:#123b3c;background-image:radial-gradient(#ffffff15 1px,transparent 1px);background-size:16px 16px;text-align:center;color:#fffef0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:420px}
+.pet[data-mood=Scared],.pet[data-mood=Feverish]{--accent:#ff896e}
+.pet[data-mood=Sleeping]{--accent:#b3d3f6}
+.pet[data-mood=Worried],.pet[data-mood=Hungry]{--accent:#d9e976}
+.pet[data-mood=Tired]{--accent:#d1b5ff}
+.kicker{color:#b8dad2;letter-spacing:2px;text-transform:uppercase}
+.pet p{color:#d6e8df;max-width:340px;min-height:44px}
+.stage{position:relative;width:240px;height:212px;display:grid;place-items:center;background:radial-gradient(ellipse,#ffc65421,transparent 66%);margin:4px auto 6px}
+.robot{position:relative;width:128px;color:#0a282c;animation:float 4s ease-in-out infinite}
+.loop,.cap,.shell,.base,.grille,.cap i{margin:auto;border:4px solid currentColor;background:var(--accent);position:relative}
+.loop{width:48px;height:33px;border-radius:40px 40px 0 0;background:transparent;border:6px solid var(--accent);margin-bottom:-7px}
+.cap{height:22px;width:114px;border-radius:20px 20px 6px 6px;box-shadow:inset 0 -5px #0002;z-index:2}
+.cap i{display:block;width:12px;height:12px;border:2px solid currentColor;background:#fff9d1;border-radius:50%;margin-top:1px}
+.busy .cap i{animation:blink .6s infinite alternate}
+.shell{height:103px;border-radius:27px;margin-top:-6px;box-shadow:inset -7px -8px #0002,inset 5px 6px #fff5;display:grid;place-items:center;padding:14px 0 8px}
+.shell b{font:700 26px monospace;letter-spacing:1px;background:#fff6d3;border-radius:14px;border:3px solid currentColor;padding:7px 6px}
+.grille{border:0;width:34px;height:8px;background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 10px)}
+.base{width:104px;height:15px;border-radius:5px 5px 12px 12px;margin-top:-5px}
+.base:before,.base:after{content:"";position:absolute;top:9px;width:15px;height:10px;background:var(--accent);border:4px solid currentColor;border-radius:0 0 8px 8px}
+.base:before{left:7px}.base:after{right:7px}
+.spark{position:absolute;font-size:25px;color:var(--accent)}
+.s1{top:50px;left:16px}.s2{top:100px;right:9px;font-size:17px}.s3{left:30px;bottom:23px;font:20px monospace}
+@keyframes float{50%{transform:translateY(-5px)}}@keyframes blink{to{background:#10ae72}}
+@media(prefers-reduced-motion:reduce){.robot,.busy .cap i{animation:none}}
+.meters,#readings{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.meters{margin:22px 0;padding-bottom:21px;border-bottom:1px solid var(--line)}
+.metric{font-size:13px;color:var(--muted)}
+.metric b{display:block;letter-spacing:-.7px;font-size:20px;margin-top:3px;color:var(--ink);font-variant-numeric:tabular-nums}
+.meters b{font-size:clamp(22px,2.4vw,33px)}
+progress{display:block;appearance:none;background:#e5ece6;height:6px;border:0;border-radius:10px;width:100%;overflow:hidden;margin:8px 0 0}
+progress::-webkit-progress-bar{background:#e5ece6}
+progress::-webkit-progress-value{background:var(--teal)}
+progress::-moz-progress-bar{background:var(--teal)}
+.meters div:nth-child(2) progress::-webkit-progress-value{background:var(--orange)}
+.meters div:last-child progress::-webkit-progress-value{background:#577ca2}
+.forecast{background:#e1f0e8;border-color:#c7e1d3}
+.forecast p{color:#274e47;font-size:14px}
+.chip{background:#fffefa;border-radius:20px;color:var(--teal);padding:4px 10px;font-weight:bold}
+.chip.risk{color:#a73d12;background:#fff0da}
+.legend{font-size:12px;font-weight:700;color:var(--teal)}
+.legend span+span{color:var(--orange)}
+canvas{display:block;width:100%;height:135px;margin-top:14px}
+.alert{display:grid;grid-template-columns:68px 1fr;gap:8px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+.alert:last-child{border:0}
+.alert b{margin-right:6px}
+#alerts{margin-top:10px;overflow-wrap:anywhere}
+.empty{padding:25px 0}
+footer{margin:23px 0 38px;flex-wrap:wrap}
+.heading{margin:7px 0 23px}
+.report canvas{height:205px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px;text-align:right;font-variant-numeric:tabular-nums}
+th,td,#counts .row{padding:9px 0;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+#counts .row{font-size:14px}
+#counts .row span{width:82px}
+#counts progress{flex:1;margin:0}
+@media(max-width:820px){.layout,.below{grid-template-columns:1fr}.pet{min-height:350px}.stage{height:185px}.pet p{min-height:0}}
+@media(max-width:500px){section{padding:17px}.logo small{display:none}a,button{font-size:12px;padding:9px}.bar{height:64px}.logo{font-size:21px}.status{gap:6px}.sub,footer{font-size:11px}.metric{font-size:12px}.metric b{font-size:16px}.meters b{font-size:20px}.meters,#readings{gap:13px 7px}.row{gap:6px}h2{font-size:17px}h1{font-size:34px}table{font-size:12px}}
+@media print{body{background:white}nav,button{display:none}.bar{height:45px}.below{display:grid;grid-template-columns:1.15fr 1fr}main,.bar{width:100%}section{padding:12px}.report canvas{height:140px}tr,.alert,.below{break-inside:avoid}*{animation:none!important}}
+
+#replay{width:min(1120px,92%);margin:16px auto 0;background:#fff2ce;padding:14px 20px;border:1px solid #ebd391;border-radius:14px;line-height:1.8;font:16px/1.8 Tahoma,Arial,sans-serif}
+#replay .row{flex-wrap:wrap}#replay button{padding:7px 12px;font:14px Tahoma,Arial}#seek{width:100%;accent-color:var(--teal)}#tick{font:13px monospace}
+@media print{#replay button,#seek{display:none}}
+</style></head><body><div id="replay" dir="rtl" lang="ar">
+<div class="row"><strong>فنّار | تسجيل من بيئة اختبار لينكس</strong><span dir="ltr" id="tick"></span></div>
+<div>دي قراءات مسجّلة من تجربة سابقة. حرّك المؤشر عشان تشوف تأثير ظهور ملف في مجلد المراقبة واختفائه. الصفحة مش بتقرأ جهازك.</div>
+<input type="range" dir="ltr" id="seek" aria-label="القراءة" min="0" step="1">
+<div class="row"><button id="play">شغّل التسجيل</button><button id="alertPoint">لحظة التنبيه</button><button id="end">آخر قراءة</button></div></div>
+<div id="root"></div><script>const samples=["1797641195,0.99,5.91,94.775,0.00,0.03,9,NA,233,Happy,0.00,0.00,0,0", "1797641197,0.38,5.92,94.775,0.00,0.03,9,NA,233,Happy,0.00,0.00,2,0", "1797641200,0.44,5.94,94.775,0.00,0.03,9,NA,234,Happy,0.00,0.00,5,0", "1797641202,0.44,5.95,94.775,0.00,0.03,9,NA,234,Scared,0.00,0.00,7,1", "1797641204,0.33,5.97,94.775,0.00,0.02,9,NA,234,Scared,0.00,0.00,9,1", "1797641206,0.22,5.99,94.775,0.00,0.02,9,NA,234,Scared,0.00,0.00,11,1", "1797641208,0.38,6.00,94.775,0.00,0.02,9,NA,234,Scared,0.00,0.00,13,1", "1797641210,0.44,6.00,94.775,0.00,0.02,9,NA,233,Scared,0.00,0.00,15,1", "1797641212,0.27,6.00,94.775,0.00,0.02,9,NA,233,Scared,0.00,0.00,17,1", "1797641214,1.80,6.03,94.775,0.00,0.10,9,NA,234,Scared,0.00,0.00,19,1", "1797641216,11.66,6.03,94.775,0.00,0.10,9,NA,234,Happy,0.00,0.00,0,0", "1797641218,11.58,6.04,94.775,0.00,0.10,9,NA,234,Happy,0.00,0.00,0,0", "1797641220,3.88,6.04,94.775,0.00,0.09,9,NA,233,Happy,0.00,0.00,0,0", "1797641222,0.33,6.04,94.775,0.00,0.09,9,NA,233,Happy,0.00,0.00,2,0", "1797641224,0.33,6.04,94.775,0.00,0.08,9,NA,233,Happy,0.00,0.00,4,0", "1797641226,0.33,6.04,94.775,0.00,0.08,9,NA,234,Happy,0.00,0.00,6,0", "1797641228,0.38,6.05,94.775,0.00,0.08,9,NA,234,Happy,0.00,0.00,8,0", "1797641230,0.44,6.04,94.775,0.00,0.08,9,NA,234,Happy,0.00,0.00,10,0", "1797641232,0.27,6.04,94.775,0.00,0.08,9,NA,234,Happy,0.00,0.00,12,0", "1797641234,0.44,6.04,94.775,0.00,0.07,9,NA,234,Happy,0.00,0.00,14,0", "1797641236,0.55,6.04,94.775,0.00,0.07,9,NA,234,Happy,0.00,0.00,16,0", "1797641238,0.44,6.05,94.775,0.00,0.07,9,NA,234,Happy,0.00,0.00,18,0", "1797641240,0.27,6.04,94.775,0.00,0.07,9,NA,234,Happy,0.00,0.00,20,0", "1797641242,0.33,6.05,94.775,0.00,0.07,9,NA,234,Happy,0.00,0.00,22,0", "1797641244,1.86,6.28,94.773,0.00,0.06,9,NA,248,Happy,0.00,0.00,24,0", "1797641246,0.71,6.30,94.773,0.00,0.06,9,NA,248,Happy,0.00,0.00,26,0", "1797641248,0.22,6.30,94.773,0.00,0.06,9,NA,248,Happy,0.00,0.00,28,0", "1797641250,0.38,5.98,94.773,0.00,0.06,9,NA,234,Happy,0.00,0.00,30,0", "1797641252,0.44,6.03,94.773,0.00,0.06,9,NA,234,Happy,0.00,0.00,32,0", "1797641254,0.38,6.02,94.773,0.00,0.05,9,NA,234,Happy,0.00,0.00,34,0", "1797641256,0.60,6.01,94.773,0.00,0.05,9,NA,235,Happy,0.00,0.00,36,0", "1797641258,0.22,6.01,94.773,0.00,0.05,9,NA,235,Happy,0.00,0.00,38,0", "1797641260,0.38,6.02,94.773,0.00,0.05,9,NA,235,Happy,0.00,0.00,40,0", "1797641262,0.27,6.03,94.773,0.00,0.05,9,NA,235,Happy,0.00,0.00,42,0"];const predicted=["1797641195,Learning,None,0,0,0,0,1,0", "1797641197,Learning,None,0,0,0,0,2,2", "1797641200,Learning,None,0,0,0,0,3,5", "1797641202,Learning,None,0,0,0,0,4,7", "1797641204,Learning,None,0,0,0,0,5,9", "1797641206,Learning,None,0,0,0,0,6,11", "1797641208,Learning,None,0,0,0,0,7,13", "1797641210,Learning,None,0,0,0,0,8,15", "1797641212,Learning,None,0,0,0,0,9,17", "1797641214,Learning,None,0,0,0,0,10,19", "1797641216,Learning,None,0,0,0,0,11,21", "1797641218,Learning,None,0,0,0,0,12,23", "1797641220,Learning,None,0,0,0,0,13,25", "1797641222,Learning,None,0,0,0,0,14,27", "1797641224,Learning,None,0,0,0,0,15,29", "1797641226,Learning,None,0,0,0,0,16,31", "1797641228,Learning,None,0,0,0,0,17,33", "1797641230,Learning,None,0,0,0,0,18,35", "1797641232,Learning,None,0,0,0,0,19,37", "1797641234,Learning,None,0,0,0,0,20,39", "1797641236,Learning,None,0,0,0,0,21,41", "1797641238,Learning,None,0,0,0,0,22,43", "1797641240,Learning,None,0,0,0,0,23,45", "1797641242,Learning,None,0,0,0,0,24,47", "1797641244,Learning,None,0,0,0,0,25,49", "1797641246,Learning,None,0,0,0,0,26,51", "1797641248,Learning,None,0,0,0,0,27,53", "1797641250,Learning,None,0,0,0,0,28,55", "1797641252,Learning,None,0,0,0,0,29,57", "1797641254,Learning,None,0,0,0,0,30,59", "1797641256,Stable,CPU,2.231,0.503,0.000,70.000,31,61", "1797641258,Stable,CPU,2.112,0.496,0.000,70.000,32,63", "1797641260,Stable,CPU,2.112,0.489,0.000,70.000,33,65", "1797641262,Stable,CPU,2.011,0.482,0.000,70.000,34,67"];const events=["1797641202|Script_in_watch|Shell script appeared in watch/"];const trigger=3;const firstTime=1797641195;const lastTime=1797641262;const mainMarkup="\n<header><div class=\"bar\">\n<div class=\"logo\"><span class=\"glyph\" aria-hidden=\"true\">^_^</span>Fanar <small>SysPet</small></div>\n<nav><a href=\"#monitor\" aria-current=\"page\">Monitor</a><a href=\"#report\">Session report \u2197</a></nav>\n</div></header>\n<main>\n<div class=\"status\"><span id=\"identity\">Reading host\u2026</span><span id=\"live\" role=\"status\">Connecting</span></div>\n<div class=\"layout\">\n<section class=\"pet\" id=\"pet\" data-mood=\"Happy\">\n<div class=\"kicker\">System mood</div>\n<div class=\"stage\" aria-hidden=\"true\">\n<div class=\"spark s1\">\u2726</div><div class=\"spark s2\">\u2726</div><div class=\"spark s3\">+</div>\n<div class=\"robot\"><div class=\"loop\"></div><div class=\"cap\"><i></i></div><div class=\"shell\"><b id=\"face\">...</b><div class=\"grille\"></div></div><div class=\"base\"></div></div>\n</div>\n<h1 id=\"mood\" aria-live=\"polite\">Waking up</h1>\n<p id=\"speech\">Waiting for the first sample.</p>\n</section>\n<div class=\"stack\">\n<section><div class=\"row\"><h2>System readings</h2><span class=\"sub\" id=\"interval\"></span></div>\n<div class=\"meters\" id=\"meters\"></div>\n<div id=\"readings\"></div></section>\n<section class=\"forecast\"><div class=\"row\"><h2>30-minute forecast</h2><b id=\"state\" class=\"chip\">Waiting</b></div>\n<p id=\"why\">The brain will start after the first sample.</p></section>\n</div>\n</div>\n<div class=\"below\">\n<section><div class=\"row\"><h2>Activity</h2><div class=\"legend\"><span>CPU</span><span>RAM</span></div></div>\n<canvas id=\"chart\" aria-label=\"CPU and memory usage over the last test run\"></canvas><div class=\"row sub\"><span>Start</span><span>Sample</span></div></section>\n<section><div class=\"row\"><h2>Recent alerts</h2><span class=\"sub\">Last 5</span></div><div id=\"alerts\"></div></section>\n</div>\n<footer>Fanar &nbsp; / &nbsp; Operating Systems \u00b7 Project 12 <span id=\"scope\"></span></footer>\n</main>";const reportMarkup="\n<header><div class=\"bar\"><div class=\"logo\"><span class=\"glyph\">^_^</span>Fanar <small>SysPet</small></div>\n<nav><a href=\"#monitor\">Monitor</a><a href=\"#report\" aria-current=\"page\">Session report</a></nav></div></header>\n<main>\n<div class=\"status\"><span id=\"identity\">Reading host\u2026</span><span id=\"live\">Connecting</span></div>\n<div class=\"row heading\"><div><h1>Recorded session</h1><p id=\"range\"></p></div><button id=\"print\">Print / PDF</button></div>\n<section><div class=\"row\"><h2>Resource history</h2><div class=\"legend\"><span>CPU</span><span>RAM</span></div></div>\n<canvas id=\"chart\" aria-label=\"One hour CPU and RAM graph\"></canvas><div class=\"row sub\"><span>Start</span><span>Sample</span></div></section>\n<div class=\"below\"><section><h2>Sample statistics</h2><table><thead><tr><th>Reading</th><th>Min</th><th>Mean</th><th>Max</th></tr></thead><tbody id=\"stats\"></tbody></table></section>\n<section><h2>Mood counts</h2><div id=\"counts\"></div></section></div>\n<section><div class=\"row\"><h2>Alerts in the last hour</h2><span class=\"sub\" id=\"total\"></span></div><div id=\"alerts\"></div></section>\n<footer>Fanar &nbsp; / &nbsp; Means exclude unavailable readings. <span id=\"scope\"></span></footer>\n</main>";
+
+let position=samples.length-1, timer
+const seek=document.getElementById('seek')
+seek.max=samples.length-1
+window.addEventListener('hashchange',()=>location.reload())
+document.getElementById('root').innerHTML=location.hash==='#report'?reportMarkup:mainMarkup
+if(location.hash==='#report') document.body.className='report'
+function renderProgress(){
+  seek.value=position
+  el('tick').textContent=(position+1)+' / '+samples.length+'   ·   '+(samples[position].split(',')[0]-firstTime)+' s'
+}
+function stopReplay(){clearInterval(timer);timer=null;el('play').textContent='شغّل التسجيل'}
+function jump(i){stopReplay();position=+i;refresh()}
+seek.oninput=()=>jump(seek.value)
+document.getElementById('end').onclick=()=>jump(samples.length-1)
+document.getElementById('alertPoint').onclick=()=>jump(trigger)
+document.getElementById('play').onclick=()=>{
+  if(timer){stopReplay();return}
+  if(position===samples.length-1)position=0
+  el('play').textContent='إيقاف مؤقت'; refresh()
+  timer=setInterval(()=>{if(position>=samples.length-1){stopReplay();return}position++;refresh()},600)
+}
+async function read(name){
+  const stamp=+samples[position].split(',')[0]
+  if(name==='history.csv')return samples.slice(0,position+1).join('\n')
+  if(name==='source.csv')return 'Linux test session,2,local'
+  if(name==='forecast.csv')return predicted.filter(row=>+row.split(',')[0]<=stamp).at(-1)||''
+  return events.filter(row=>+row.split('|')[0]<=stamp).join('\n')
+}
+
+// Starting sketches. Each teammate should replace at least one with their own.
+const moods = {
+  Happy:    ['(^_^)', 'My light is steady. All readings are in range.'],
+  Tired:    ['(-.-)', 'I need a break. Check CPU, load and memory.'],
+  Hungry:   ['(o~o)', 'I need more room on this disk.'],
+  Feverish: ['(>_<)', 'Check my temperature or task count.'],
+  Scared:   ['(O!O)', 'Something changed. Check the guard alerts.'],
+  Worried:  ['(._?)', 'My forecast shows a limit ahead.'],
+  Sleeping: ['(u_u)', 'It’s quiet here. I’m saving my light.']
+}
+
+const el = id => document.getElementById(id)
+const report = !!el('stats')
+const period = Math.max(1, lastTime - firstTime)
+const clock = t => new Date(t * 1000).toLocaleTimeString('en-GB')
+const number = (n, places = 1) => Number(n).toFixed(places)
+function node(tag, text, cls = '') {
+  const item = document.createElement(tag)
+  item.textContent = text
+  item.className = cls
+  return item
+}
+function bar(value, max = 100) {
+  const meter = node('progress', '')
+  meter.max = max
+  meter.value = value
+  return meter
+}
+function metric(label, value, amount) {
+  const box = node('div', label, 'metric')
+  box.append(node('b', value))
+  if (amount !== undefined) box.append(bar(amount))
+  return box
+}
+function monitor(row, forecast, now, interval) {
+  const [, cpu, ram, free, net, load, cores, temp, tasks, mood, rx, tx, idle] = row
+  const view = moods[mood] || ['...', 'Unrecognised mood']
+  el('pet').dataset.mood = mood
+  el('pet').classList.toggle('busy', +net > 64)
+  el('mood').textContent = mood
+  el('face').textContent = view[0]
+  el('speech').textContent = view[1]
+  el('interval').textContent = 'Every ' + interval + ' s'
+  el('meters').replaceChildren(
+    metric('CPU used', number(cpu) + '%', cpu),
+    metric('RAM used', number(ram) + '%', ram),
+    metric('Disk free', number(free, 2) + '%', free))
+  el('readings').replaceChildren(
+    metric('Load · 1 min', load + ' / ' + cores),
+    metric('CPU temp', temp === 'NA' ? 'No sensor' : temp + ' °C'),
+    metric('Tasks', tasks), metric('In · KiB/s', number(rx)),
+    metric('Out · KiB/s', number(tx)), metric('Idle time', idle + ' s'))
+  const [t, state, key, old, recent, prediction, limit, count, span] = forecast
+  const fresh = t && now - t <= 3 * interval + 5
+  el('state').textContent = fresh ? state : 'Waiting'
+  el('state').classList.toggle('risk', fresh && state === 'Risk')
+  let reason = 'Waiting for an up-to-date prediction.'
+  if (fresh && state === 'Learning') {
+    reason = count + ' samples over ' + span + ' s. I need at least 8 samples and 60 seconds of history.'
+  } else if (fresh) {
+    reason = (state === 'Risk' ? 'Possible crossing. ' : 'No new crossing expected. ') +
+      key.replace('_', ' ') + ' averaged ' + number(old, 2) + '% then ' + number(recent, 2) +
+      '%. At this rate, ' + number(prediction, 2) + '% in 30 min. Limit ' + +limit + '%.'
+  }
+  el('why').textContent = reason
+}
+function summary(rows, now, alerts) {
+  el('range').textContent = new Date(now * 1000).toLocaleDateString('en-GB') +
+    ' · ' + clock(firstTime) + ' – ' + clock(now) + ' · ' + rows.length + ' samples'
+  el('total').textContent = alerts.length + ' events'
+  const labels = ['CPU %', 'RAM %', 'Disk free %', 'Network KiB/s', 'Load (1m)', 'Cores', 'Temp °C', 'Tasks']
+  el('stats').replaceChildren()
+  labels.forEach((name, index) => {
+    const values = rows.map(r => Number(r[index + 1])).filter(Number.isFinite)
+    const tr = node('tr', '')
+    tr.append(node('td', name))
+    const avg = values.reduce((sum, v) => sum + v, 0) / values.length
+    for (const v of [Math.min(...values), avg, Math.max(...values)]) {
+      tr.append(node('td', values.length ? number(v, 2) : '—'))
+    }
+    el('stats').append(tr)
+  })
+  el('counts').replaceChildren()
+  for (const name of Object.keys(moods)) {
+    const n = rows.filter(row => row[9] === name).length
+    const line = node('div', '', 'row')
+    line.append(node('span', name), bar(n, rows.length || 1), node('b', n))
+    el('counts').append(line)
+  }
+}
+function chart(rows, now, interval) {
+  const canvas = el('chart')
+  const ctx = canvas.getContext('2d')
+  const w = canvas.clientWidth, h = canvas.clientHeight, ratio = window.devicePixelRatio || 1
+  canvas.width = w * ratio
+  canvas.height = h * ratio
+  ctx.scale(ratio, ratio)
+  ctx.font = '11px monospace'
+  for (const level of [0, 25, 50, 75, 100]) {
+    const y = h - 9 - (h - 18) * level / 100
+    ctx.fillStyle = '#536966'
+    ctx.fillText(level + '%', 0, y + 4)
+    ctx.fillStyle = '#dfe6e1'
+    ctx.fillRect(36, y, w - 40, 1)
+  }
+  for (const [i, color] of [[1, '#08786c'], [2, '#c95a28']]) {
+    ctx.lineWidth = 2
+    ctx.strokeStyle = ctx.fillStyle = color
+    ctx.beginPath()
+    let previous = 0
+    for (const row of rows) {
+      const x = w - 5 - (now - row[0]) * (w - 41) / Math.max(1,now-firstTime)
+      const y = h - 9 - row[i] * (h - 18) / 100
+      if (row[0] - previous > interval * 3 + 5) ctx.moveTo(x, y)
+      else ctx.lineTo(x, y)
+      ctx.fillRect(x - 1, y - 1, 2, 2)
+      previous = row[0]
+    }
+    ctx.stroke()
+  }
+}
+async function refresh() {
+  try {
+    const [history, log, source, forecast] = await Promise.all(
+      ['history.csv', 'alerts.log', 'source.csv', 'forecast.csv'].map(read))
+    const [host, seconds, scope] = source.split(',')
+    const interval = Number(seconds) || 5
+    const now = +samples[position].split(",")[0]
+    const all = history.split('\n').map(line => line.split(',')).filter(row => row.length === 14 && +row[0] > 0)
+    const rows = all.filter(row => +row[0] >= firstTime && +row[0] <= now)
+    const last = all.at(-1)
+    const stale = !last || now - last[0] > 3 * interval + 5 || last[0] - now > 5
+    el('identity').textContent = host || 'Waiting for collector'
+    el('scope').textContent = 'Network · ' + (scope || 'unknown')
+    el('live').classList.toggle('stale', stale)
+    el('live').textContent = last ? (stale ? 'Stale · ' : 'Replay · ') + clock(last[0]) : 'No samples yet'
+    renderProgress()
+    let alerts = log.split('\n').filter(Boolean).map(line => line.split('|')).reverse()
+    if (report) {
+      alerts = alerts.filter(a => +a[0] >= firstTime && +a[0] <= now)
+      summary(rows, now, alerts)
+    } else {
+      alerts = alerts.slice(0, 5)
+      if (last) monitor(last, forecast.split(','), now, interval)
+    }
+    el('alerts').replaceChildren()
+    if (!alerts.length) el('alerts').append(node('p', 'No alerts recorded.', 'empty'))
+    for (const [time, key, detail] of alerts) {
+      const line = node('div', '', 'alert')
+      const message = node('span', '')
+      message.append(node('b', key.replaceAll('_', ' ')), detail)
+      line.append(node('time', clock(time)), message)
+      el('alerts').append(line)
+    }
+    chart(rows, now, interval)
+  } catch (error) {
+    el('live').classList.add('stale')
+    el('live').textContent = 'Connection lost · retrying'
+    console.error(error)
+  } finally {
+    
+  }
+}
+if (report) el('print').addEventListener('click', () => window.print())
+refresh()
+
+</script></body></html>

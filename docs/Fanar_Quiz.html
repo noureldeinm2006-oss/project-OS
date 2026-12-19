@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فنّار | تدريب المناقشة</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#103b3a;font:17px/1.8 Tahoma,Arial,sans-serif}
+main{width:min(740px,92%);margin:4vh auto}header,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:20px}header b{font:800 20px Arial}header span{background:#ffc65c;padding:5px 10px;border-radius:9px;border:2px solid #103b3a}
+h1{font-size:28px;margin:6px 0 3px}p{margin:4px 0 14px}select,button{font:inherit;font-size:15px;border:1px solid #c5d6cd;border-radius:10px;padding:9px 14px;background:white;cursor:pointer;color:inherit}
+button:hover,select:hover{border-color:#047865}button:focus-visible{outline:3px solid #d8871f}
+.primary{background:#123b3c;color:white;border:0}#yes{background:#087464;color:white}#no{background:#ffce70}
+article{border:1px solid #d8e3d9;background:#fffefa;border-radius:22px;padding:clamp(18px,4vw,32px);margin-top:18px}
+#topic{color:#087464;font-weight:bold;font-size:15px}#en{font:700 clamp(21px,4vw,28px)/1.4 Arial;letter-spacing:-.3px;margin:22px 0 12px}
+#arabic{font-weight:bold;font-size:19px}#answer{background:#e6f2e9;padding:16px;border-right:4px solid #087464;border-radius:8px;margin:16px 0}
+progress{width:100%;accent-color:#087464;height:9px}#count,#score,footer,.hint{color:#476362;font-size:14px}.actions{margin-top:18px;justify-content:start}
+footer{margin-top:18px;text-align:center}#done h2{margin-top:0}button[hidden],[hidden]{display:none!important}
+@media(max-width:480px){header b{font-size:15px}h1{font-size:24px}button{padding:8px 12px}}
+</style></head>
+<body><main>
+<header><b dir="ltr"><span>^_^</span> &nbsp; FANAR</b><div>نظم التشغيل · مشروع ١٢</div></header>
+<h1>جرّب المناقشة</h1><p>جاوب بصوتك الأول. افتح الإجابة وقارنها بكلامك، وبعدها قيّم نفسك.</p>
+<div class="row"><select id="section" aria-label="اختار الجزء"><option value="">كل الأجزاء</option></select><button id="shuffle">ابدأ بترتيب عشوائي</button></div>
+<article>
+<div id="card"><div class="row"><div id="topic"></div><div id="count"></div></div>
+<progress id="progress" max="30" value="0"></progress>
+<h2 id="en" dir="ltr"></h2><p id="arabic"></p>
+<div id="answer" hidden></div>
+<div class="actions"><button class="primary" id="show">اعرض الإجابة</button><button hidden id="yes">عرفت أجاوب</button><button hidden id="no">محتاج أراجع</button></div>
+</div>
+<div id="done" hidden><h2>خلصت الجولة</h2><p id="result"></p><button id="review" class="primary">راجع الأسئلة اللي وقفت معاك</button> <button id="again">ابدأ من الأول</button></div>
+</article>
+<div class="row"><p id="score" aria-live="polite"></p><button id="reset">إعادة الجولة</button></div>
+<footer>التقييم ذاتي. النتيجة بتبدأ من جديد لو قفلت الصفحة أو عملت تحديث.</footer>
+</main><script>
+const bank=[["جمع القراءات", "Why do you read /proc/stat twice?", "ليه بناخد قراءتين للمعالج؟", "القيم بتتراكم من أول تشغيل الجهاز. بنطرح القراءة القديمة من الجديدة، ونقسم وقت الشغل خلال الفترة على الوقت الكلي لنفس الفترة."], ["جمع القراءات", "What is the difference between load and CPU usage?", "إيه الفرق بين الحمل ونسبة الاستخدام؟", "الاستخدام نسبة وقت انشغال المعالج. الحمل متوسط عدد المهام الجاهزة للتنفيذ أو المنتظرة في حالة غير قابلة للمقاطعة، زي بعض عمليات القرص."], ["جمع القراءات", "Why use MemAvailable instead of MemFree?", "ليه بنستخدم الذاكرة المتاحة؟", "لأنها بتقدّر اللي ممكن برنامج جديد يستخدمه من غير تبديل للقرص، بما فيه جزء قابل للاسترداد من الكاش."], ["جمع القراءات", "What does the fourth field of /proc/loadavg mean?", "إيه معنى الحقل الرابع؟", "لو شفت ٢ على ٣٠٠، فده معناه إن مهمتين قابلتين للتشغيل من إجمالي ٣٠٠ مهمة. بنستخدم المقام كمؤشر إضافي."], ["جمع القراءات", "Why did one CPU test only show about 25%?", "ليه اختبار المعالج بيظهر حوالي الربع؟", "أمر الضغط بيشغل نواة واحدة. على جهاز فيه ٤ أنوية منطقية، نواة واحدة مشغولة بالكامل بتضيف حوالي ربع القدرة الكلية لو الباقي خامل."], ["جمع القراءات", "How do you calculate network speed?", "إزاي بتحسب سرعة الشبكة؟", "بطرح عدد البايتات القديم من الجديد لكل اتجاه، وأقسم على الزمن الفعلي بالثواني وبعدين على ١٠٢٤. كده الوحدة كيبيبايت في الثانية."], ["التنبؤ والحالات", "What does the brain learn from your own history?", "إيه اللي بيتعلمه جزء التنبؤ؟", "بياخد متوسط الجزء الأقدم كمرجع محلي ويقارنه بمتوسط الجزء الأحدث. الحدود إحنا بنختارها من تجاربنا، والنموذج بيحسب الاتجاه من السجل."], ["التنبؤ والحالات", "What does a positive slope mean?", "الميل الموجب معناه إيه؟", "القيمة بتزيد مع الوقت. ده ممكن يبقى خطر للذاكرة والمعالج، لكن زيادة المساحة المتاحة على القرص اتجاه مفيد."], ["التنبؤ والحالات", "Why does your prediction use 1800?", "ليه الرقم ١٨٠٠ في معادلة التنبؤ؟", "الزمن في السجل بالثواني. نص ساعة تساوي ١٨٠٠ ثانية. بنضيف كمان المدة من مركز النصف الأخير لحد آخر قراءة."], ["التنبؤ والحالات", "What happens after a long gap?", "لو التسجيل وقف فترة إيه اللي يحصل؟", "بنستبعد الجزء اللي قبل الفجوة لو عدّت ٣ فواصل قياس زائد ٥ ثواني. بنستنى بيانات جديدة كفاية عشان ما نربطش فترتين منفصلتين."], ["التنبؤ والحالات", "How do you measure forecast error?", "إزاي تختبر صحة التوقع؟", "أقارن التوقع بقراءة نفس المؤشر بعد ٣٠ دقيقة. الفرق المطلق بيتقاس بالنقط المئوية، وبعدها بحسب متوسط الفروق على العينات المتطابقة."], ["التنبؤ والحالات", "Can the pet be Tired and Scared together?", "ينفع فنّار يبقى تعبان وخايف في نفس الوقت؟", "ممكن الشرطين يتحققوا مع بعض، لكن بنعرض وش واحد. الخوف أولويته أعلى، وبنسجل كل تنبيه اتفعّل."], ["الحماية والتشغيل", "What does a changed SHA-256 hash prove?", "تغيير البصمة يثبت إيه؟", "محتوى الملف اختلف عن النسخة المرجعية. محتاج أراجع السبب بنفسي، لأن التغيير ممكن يكون تعديل مقصود من عضو في الفريق."], ["الحماية والتشغيل", "Explain comm -13 in the guard script.", "أمر المقارنة بيعمل إيه؟", "مع قائمتين مترتبتين، بنخفي العمود الأول والمشترك. اللي بيفضل أرقام المنافذ الموجودة في القراءة الجديدة بس."], ["الحماية والتشغيل", "Why is a new listening port not always an attack?", "ليه ظهور منفذ مش معناه هجوم؟", "ممكن خدمة عادية تكون بدأت، زي سيرفر الويب. براجع وقت التنبيه والخدمة المسؤولة باستخدام قائمة منافذ الجهاز."], ["الحماية والتشغيل", "Why bind the server to 127.0.0.1?", "ليه خادم الويب بيسمع على العنوان المحلي؟", "عشان نفتح لوحة المتابعة من نفس الجهاز من غير ما الخادم يستقبل طلبات على كل واجهات الشبكة."], ["الحماية والتشغيل", "How do you prevent duplicate collectors?", "إزاي بتمنع تشغيل نسختين على نفس البيانات؟", "سكربت التشغيل بيحجز قفل في مجلد البيانات. لو نسخة تانية حاولت تحجزه وهي شغّالة، بتقف قبل ما تكتب أي قراءة."], ["الحماية والتشغيل", "What happens when a process stops unexpectedly?", "لو عملية من التلاتة وقفت إيه اللي بيحصل؟", "بعد بدء التشغيل، سكربت باش بينتظر خروج أي عملية. لو واحدة وقفت، بيعرض رسالة وبيقفل الباقي عشان ما نعرضش حالة ناقصة."], ["الواجهة والتقرير", "How does the page show the last five alerts?", "إزاي بتعرض آخر خمس تنبيهات؟", "بنفصل السطور ونستبعد الفاضي، ونعكس الترتيب عشان الأحدث يبقى الأول. بعدها بناخد أول ٥ عناصر من القائمة."], ["الواجهة والتقرير", "Why use textContent for log messages?", "ليه بنعرض التنبيه كنص؟", "عشان المتصفح يعامل محتوى السجل كنص ظاهر للمستخدم، وما يفسروش كعناصر أو أوامر جوّه الصفحة."], ["الواجهة والتقرير", "How is the hourly report calculated?", "إزاي التقرير بيختار الساعة الأخيرة؟", "باخد التوقيت الحالي بالثواني، وبرجع ٣٦٠٠ ثانية. بفلتر الصفوف بين الوقتين، وبحسب أقل وأعلى ومتوسط كل مؤشر."], ["الواجهة والتقرير", "Why skip NA in the temperature average?", "ليه بنستبعد الحرارة غير المتاحة؟", "غياب الحساس معناه إن معندناش قياس. لو اعتبرناه صفر، المتوسط هيقل بشكل مضلل. بنعرض شرطة لو مفيش أي قيمة."], ["الواجهة والتقرير", "Why do alerts not repeat every five seconds?", "ليه التنبيه مش بيتكرر مع كل قراءة؟", "بنقارن الشروط الحالية بالسابقة. بنكتب تنبيه عند بداية المشكلة، ولازم الشرط يختفي ويرجع عشان يتكتب تنبيه جديد."], ["الواجهة والتقرير", "Why is a pull request useful here?", "إيه فايدة طلب الدمج في المشروع؟", "عضو تاني بيراجع الفرق ويجرّبه قبل الدمج. مثلًا لو ترتيب أعمدة السجل اتغيّر، يقدر يلاحظ أثره على التنبؤ والتقرير."], ["شرح سطر وتعديل مباشر", "What does the double greater-than operator do?", "السهمين في نهاية أمر الكتابة بيعملوا إيه؟", "بيضيفوا سطر في آخر الملف من غير مسح القراءات القديمة. سهم واحد بيستبدل المحتوى، وعشان كده بنستخدمه عند إنشاء رأس الجدول."], ["شرح سطر وتعديل مباشر", "Why rename forecast.next to forecast.csv?", "ليه بنغيّر اسم ملف التوقع المؤقت؟", "بنكمل الكتابة الأول وبعدين بنستبدل الملف في نفس المجلد بخطوة واحدة. القارئ بيشوف نسخة كاملة قديمة أو جديدة."], ["شرح سطر وتعديل مباشر", "Where would you change the sampling interval?", "تغيّر زمن القياس منين؟", "أعدّل قيمة الفاصل في ملف الإعدادات وأعيد تشغيل البرنامج. أقارن التوقيت في أول عمود بين ٣ صفوف متتالية وأتأكد من التغيير."], ["شرح سطر وتعديل مباشر", "How would you add a new mood?", "تضيف حالة جديدة إزاي؟", "أعرّف الشرط، وأحدد الأولوية، وأضيف وش وجملة ووصف للتنبيه. أجرب الحالة لوحدها ومع حالة أعلى منها وأراجع ظهورها في التقرير."], ["شرح سطر وتعديل مباشر", "What is the cost of computing the forecast?", "تعقيد حساب التوقع كام؟", "لو عدد القراءات ن، بنمر عليها عدد ثابت من المرات لثلاث مؤشرات. الزمن والذاكرة خطيين في ن، وعدد الصفوف اللي بنقرأها محدود."], ["شرح سطر وتعديل مباشر", "How would you debug a stale dashboard?", "لو الصفحة بتعرض بيانات قديمة تبدأ منين؟", "أراجع رسائل التشغيل، وتوقيت آخر سطر في السجل، وصلاحيات مجلد البيانات. بعدها أفتح مسار السجل من المتصفح وأقارن ساعة الجهاز بالتوقيت المسجل."]]
+const get=id=>document.getElementById(id)
+const section=get('section')
+for(const title of new Set(bank.map(q=>q[0]))) section.add(new Option(title,title))
+let queue,missed,index
+function start(cards,random=false){
+  queue=cards.slice()
+  if(random)for(let i=queue.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1))
+    const card=queue[i]
+    queue[i]=queue[j]
+    queue[j]=card
+  }
+  missed=[]
+  index=0
+  draw()
+}
+function draw(){
+  get('score').textContent='عرفت أجاوب '+(index-missed.length)+'  ·  محتاج أراجع '+missed.length
+  const finished=index===queue.length
+  get('card').hidden=finished
+  get('done').hidden=!finished
+  if(finished){
+    get('result').textContent='جاوبت على '+(index-missed.length)+' من '+index+' حسب تقييمك.'
+    get('review').hidden=!missed.length
+    return
+  }
+  const [topic,en,ar,answer]=queue[index]
+  get('topic').textContent=topic
+  get('en').textContent=en
+  get('arabic').textContent=ar
+  get('answer').textContent=answer
+  get('progress').max=queue.length
+  get('progress').value=index
+  get('count').textContent='سؤال '+(index+1)+' من '+queue.length
+  reveal(false)
+}
+function reveal(open){
+  get('answer').hidden=!open
+  get('yes').hidden=!open
+  get('no').hidden=!open
+  get('show').hidden=open
+}
+function restart(random=false){start(bank.filter(q=>!section.value||q[0]===section.value),random)}
+get('show').onclick=()=>reveal(true)
+get('yes').onclick=()=>{index++;draw()}
+get('no').onclick=()=>{missed.push(queue[index++]);draw()}
+get('review').onclick=()=>start(missed)
+get('shuffle').onclick=()=>restart(true)
+get('again').onclick=get('reset').onclick=section.onchange=()=>restart()
+restart()
+</script></body></html>
