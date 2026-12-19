@@ -1,0 +1,14 @@
+.env
+data/*
+!data/collector/
+!data/brain/
+data/collector/*
+data/brain/*
+!data/*/.gitkeep
+__pycache__/
+*.tmp
+*.pyc
+.DS_Store
+
+
+evidence/stress-diary/[0-9]*/

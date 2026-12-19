@@ -4,7 +4,6 @@ from pathlib import Path
 from urllib.parse import urlsplit
 import mimetypes
 import os
-import sys
 
 WEB = Path(__file__).resolve().parent
 DATA = Path(os.getenv("DATA", WEB.parent / "data"))
@@ -59,7 +58,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    host = "0.0.0.0" if "--container" in sys.argv else "127.0.0.1"
+    host = "127.0.0.1"
     port = int(os.getenv("PET_PORT", "8080"))
+    server = ThreadingHTTPServer((host, port), Handler)
     print(f"Fanar listening on {host}:{port}", flush=True)
-    ThreadingHTTPServer((host, port), Handler).serve_forever()
+    server.serve_forever()
