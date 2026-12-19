@@ -20,5 +20,6 @@ while :; do
     fi
   fi
   [[ ${1:-} != --once ]] || break
-  sleep "$INTERVAL"
+  # Check for the first sample quickly, even with a long logging interval.
+  if (( last == 0 || last < ${FANAR_STARTED:-0} )); then sleep 1; else sleep "$INTERVAL"; fi
 done
