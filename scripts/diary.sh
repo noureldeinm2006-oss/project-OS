@@ -14,10 +14,14 @@ last=$(tail -1 "$history" | cut -d, -f1)
 case $mode in
   idle) cmd='Leave the VM idle for 90 s' ;;
   cpu) cmd='timeout 120s yes > /dev/null' ;;
-  disk) cmd='dd if=/dev/zero bs=1M count=1024 of= <temporary-file-on-data-filesystem> then remove it after 45 seconds'
+  disk) cmd='dd if=/dev/zero bs=1M count=1024 of=<temporary-file-on-data-filesystem> then remove it after 45 seconds'
         [[ $(df -Pk data | awk 'NR==2{print $4}') -gt 3145728 ]] || { echo 'Need over 3 GiB available.'; exit 1; }
         command -v dd >/dev/null ;;
-  memory) cmd='Manually open a few browser tabs or apps, then close them after recording.' ;;
+  memory)
+        echo 'Describe the memory workload, then run it in another terminal when recording starts.'
+        read -r -p 'Memory command or application (logged only): ' cmd
+        [[ $cmd =~ [^[:space:]] ]] || { echo 'A workload description is required.'; exit 1; }
+        ;;
   *) echo 'Choose idle, cpu, disk or memory.'; exit 1 ;;
 esac
 start=$(date +%s)
@@ -35,7 +39,7 @@ case $mode in
   disk) tmp=$(mktemp data/fanar.XXXXXX)
         echo "File $tmp" >> "$folder/record.txt"
         dd if=/dev/zero bs=1M count=1024 of="$tmp"; sleep 45; cleanup; tmp='' ;;
-  memory) read -r -p 'After several samples and a screenshot, press Enter. ' ;;
+  memory) read -r -p 'Run the workload now. After several samples and a screenshot, press Enter. ' ;;
 esac
 end=$(date +%s)
 printf 'End %s (%s)\n' "$(date -Is)" "$end" | tee -a "$folder/record.txt"
