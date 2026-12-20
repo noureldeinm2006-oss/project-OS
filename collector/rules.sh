@@ -2,7 +2,7 @@
 # Return all simultaneous conditions. Floats are compared in awk.
 conditions() {
   awk -v cpu="$cpu" -v ram="$ram" -v disk="$disk" -v temp="$temp" \
-      -v tasks="$tasks" -v load="$load" -v n="$cores" -v net="$net" \
+      -v tasks="$tasks" -v loadavg="$load" -v n="$cores" -v net="$net" \
       -v a="$CPU_LIMIT" -v b="$RAM_LIMIT" -v d="$DISK_FREE_MIN" \
       -v t="$TEMP_LIMIT" -v k="$TASK_LIMIT" -v l="$LOAD_PER_CORE" \
       -v i="$IDLE_CPU" -v j="$IDLE_NET" 'BEGIN{
@@ -11,7 +11,7 @@ conditions() {
     if(disk<d) print "Disk"
     if(temp!="NA" && temp+0>=t) print "Heat"
     if(tasks>=k) print "Tasks"
-    if(load>=l*n) print "Load"
+    if(loadavg>=l*n) print "Load"
     if(cpu<=i && net<=j) print "Idle"
   }'
 }
